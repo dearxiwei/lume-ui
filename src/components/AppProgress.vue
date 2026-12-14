@@ -2,7 +2,8 @@
 withDefaults(defineProps<{ value?: number; max?: number; indeterminate?: boolean; glass?: boolean }>(), {
   value: 0,
   max: 100,
-  indeterminate: false
+  indeterminate: false,
+  glass: undefined
 })
 </script>
 

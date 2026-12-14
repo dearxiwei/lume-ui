@@ -7,7 +7,10 @@ interface Tab {
   label: string
 }
 
-const props = withDefaults(defineProps<{ tabs?: Tab[]; glass?: boolean }>(), { tabs: () => [] })
+const props = withDefaults(defineProps<{ tabs?: Tab[]; glass?: boolean }>(), {
+  tabs: () => [],
+  glass: undefined
+})
 const model = defineModel<string | number>({ default: '' })
 
 const activeIndex = computed(() => props.tabs.findIndex((t) => t.key === model.value))

@@ -29,6 +29,8 @@ export interface LumeOptions {
   onDanger?: string
   onSuccess?: string
   onWarning?: string
+  /** 侧边栏全局开合快捷键，默认 '/'；false 关闭 */
+  sidebarShortcut?: string | false
 }
 
 export interface LumeConfig {
@@ -48,6 +50,7 @@ export interface LumeConfig {
   onDanger?: string
   onSuccess?: string
   onWarning?: string
+  sidebarShortcut?: string | false
 }
 
 export interface LumeInstance {
@@ -62,7 +65,8 @@ const DEFAULTS: LumeConfig = {
   blur: 20,
   motion: 'spring',
   haptics: 'auto',
-  radius: 14
+  radius: 14,
+  sidebarShortcut: '/'
 }
 
 const ACCENTS = ['primary', 'danger', 'success', 'warning'] as const

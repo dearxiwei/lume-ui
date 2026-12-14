@@ -15,7 +15,7 @@ const props = withDefaults(
     /** 毛玻璃按钮；默认跟随全局 */
     glass?: boolean
   }>(),
-  { variant: 'default', size: 'md', block: false, disabled: false, haptic: 'auto' }
+  { variant: 'default', size: 'md', block: false, disabled: false, haptic: 'auto', glass: undefined }
 )
 
 const emit = defineEmits<{ (e: 'click', ev: MouseEvent): void }>()
@@ -35,7 +35,9 @@ const classes = computed(() => [
   {
     'lume-btn--block': props.block,
     'lume-btn--disabled': props.disabled,
-    'lume-btn--glass': props.glass ?? ui.config.glass
+    'lume-btn--glass':
+      (props.variant === 'default' || props.variant === 'ghost') &&
+      (props.glass ?? ui.config.glass)
   }
 ])
 
@@ -71,6 +73,7 @@ function onClick(ev: MouseEvent) {
   line-height: 1;
   padding: 10px 16px;
   cursor: pointer;
+  touch-action: manipulation;
   user-select: none;
   transition: transform var(--lume-dur-fast) var(--lume-ease), background var(--lume-dur) var(--lume-ease),
     border-color var(--lume-dur) var(--lume-ease);
@@ -83,9 +86,14 @@ function onClick(ev: MouseEvent) {
 .lume-btn--danger { background: var(--lume-danger); border-color: var(--lume-danger); color: var(--lume-on-danger); }
 .lume-btn--ghost { background: transparent; }
 .lume-btn--disabled { opacity: 0.5; pointer-events: none; }
-.lume-glass .lume-btn--glass {
+.lume-btn--glass {
   background: color-mix(in srgb, var(--lume-surface-2) var(--lume-glass-ratio), transparent);
   -webkit-backdrop-filter: blur(calc(var(--lume-blur) * 0.5)) saturate(160%);
   backdrop-filter: blur(calc(var(--lume-blur) * 0.5)) saturate(160%);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .lume-btn--glass {
+    background: var(--lume-surface-2);
+  }
 }
 </style>

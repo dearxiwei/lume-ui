@@ -53,6 +53,7 @@ const ui = useLume()          // { config, set }
 | `motion` | `'spring'` | `none` / `soft` / `spring`（默认曲线） |
 | `haptics` | `'auto'` | `auto`(仅安卓) / `off` / `on` |
 | `radius` | `14` | 基础圆角(px) |
+| `sidebarShortcut` | `'/'` | 侧边栏全局开合快捷键，`false` 关闭 |
 
 运行时改：`ui.set({ glass: false, motion: 'none' })`。
 
@@ -62,7 +63,8 @@ const ui = useLume()          // { config, set }
 |---|---|
 | 基础 | `AppButton`、`AppInput`、`AppSwitch`、`AppCheckbox`、`AppRadioGroup` |
 | 选择/导航 | `AppSegmented`、`AppSelect`、`AppTabs` |
-| 容器/浮层 | `AppCard`、`AppBar`、`AppListItem`、`AppSheet`、`AppDialog`、`AppDrawer` |
+| 容器/浮层 | `AppCard`、`AppBar`、`AppListItem`、`AppSheet`、`AppDialog`、`AppDrawer`、`AppActionSheet`、`AppSidebar`、`AppDropdown` |
+| 交互 | `AppSortable`（一维排序拖动交换）、`AppGrabber` 内置于底部抽屉 |
 | 状态/展示 | `AppSpinner`、`AppSkeleton`、`AppProgress`、`AppAvatar`、`AppBadge`、`AppTag`、`AppEmpty`、`AppToastHost`(+`toast()`) |
 
 关键 props（均有默认值）：
@@ -78,13 +80,17 @@ const ui = useLume()          // { config, set }
 | `AppCard` | `title`、`subtitle`、`glass`、`pad` |
 | `AppBar` | `title`、`glass`、`sticky`；插槽 `left/title/right` |
 | `AppListItem` | `title`、`subtitle`、`clickable`、`haptic`；插槽 `leading/trailing` |
-| `AppSheet` | `v-model:show`、`title`、`position(auto/bottom/center)`、`closeOnOverlay`、`glass`、`maxWidth` |
+| `AppSheet` | `v-model:show`、`title`、`position(auto/bottom/center)`、`closeOnOverlay`、`glass`、`maxWidth`、`maxHeight`、`keyboardAvoid`、`haptic`、`zIndex`、`handle`、`dragClose`、`closeThreshold(px)`；内容超出内部滚动，跟随 visualViewport 适配输入法 |
 | `AppDialog` | `v-model:show`、`title`、`message`、`width`、`glass`；插槽 `footer` |
-| `AppDrawer` | `v-model:show`、`position(auto/left/right/bottom)`、`size`、`glass` |
+| `AppDrawer` | `v-model:show`、`position(auto/left/right/bottom)`、`size`、`glass`、`keyboardAvoid`、`haptic`、`zIndex`、`handle`、`dragClose`、`closeThreshold(px)`；底部模式下内容超出内部滚动，跟随 visualViewport |
+| `AppActionSheet` | `v-model:show`、`title`、`actions`、`cancelText`、`closeOnOverlay`、`glass`、`maxHeight`、`keyboardAvoid`、`haptic`、`zIndex`、`handle`、`dragClose`、`closeThreshold(px)` |
+| `AppSidebar` | `v-model:show`、`position(left/right)`、`ratio`（拉开后占屏幕宽度比例，默认 0.66）、`maxWidth`、`width`、`glass`、`overlay`、`dragOpen`（全局外部拖动打开）、`dragClose`（全局外部/面板/遮罩拖动关闭）、`threshold`（≤1 为侧栏宽度比例，默认 0.1 即 10%；>1 为 px）、`shortcut`（默认 `/`，`false` 关闭）、`shortcutIgnoreInput`、`lockScroll`、`padded`、`zIndex` |
+| `AppSortable` | `v-model`（数组）、`axis(y/x)`、`itemKey`、`gap`（条目间距，默认 `4px`）、`longPress`（触摸长按 ms，默认 420）、`threshold`（起拖距离 px，默认 5）、`disabled`、`haptic`、`hapticOnSlotChange`（虚线框跨过位置时触发 Lume 震动，默认开）、`ghost`、`placeholder`、`placeholderRadius`、`placeholderBorder`、`placeholderColor`、`placeholderBackground`、`ghostZIndex`；插槽 `#default="{ item, index, dragging }"`；事件 `reorder`、`dragstart`、`dragend`、`longpress` |
+| `AppDropdown` | `v-model`（选中值）、`v-model:open`、`items[{key,label,value,description,shortcut,disabled,danger,divider,heading,active}]`、`placement(auto/bottom-start/bottom-end/bottom/top-start/top-end/top，默认 auto 自动选方向)`、`offset`、`gutter`、`minWidth`、`maxWidth`、`maxHeight`、`matchTriggerWidth`、`closeOnSelect`、`closeOnOutside`、`closeOnEsc`、`disabled`、`glass`、`haptic`、`block`、`teleport`、`zIndex`、`emptyText`、`label`；插槽 `trigger/menu/item`；事件 `select/open/close`；仅点击触发，支持键盘导航、自动翻转、同时只开一个 |
 | `AppProgress` | `value`、`max`、`indeterminate` |
 | `AppAvatar` | `src`、`name`（首字母回退）、`size`、`round` |
 | `AppBadge` | `count`、`dot`、`max`（包裹插槽） |
-| `AppTag` | `variant(default/primary/success/warning/danger)` |
+| `AppTag` | `variant(default/primary/success/warning/danger)`、`size(sm/md/lg)` |
 | `AppEmpty` | `title`、`description`、`icon` 插槽 |
 
 轻提示（命令式）：
@@ -95,7 +101,7 @@ toast('已保存', { type: 'success', duration: 2000 })
 ```
 配合在根挂一次 `<AppToastHost />`。
 
-指令：`v-ripple`（水波）、`v-tap`（阈值点按）。工具：`haptic(name)`、`canVibrate()`、`isAndroid()`。
+指令：`v-ripple`（水波）、`v-tap`（阈值点按）。工具：`haptic(name)`、`canVibrate()`、`isAndroid()`、`createDrag1D(options)` / `useDrag1D(options)`（一维指针拖动：方向锁定、起拖阈值、onStart/onMove/onEnd，侧栏与底部抽屉拖动均基于它）。
 
 ## 主题 / Token
 
@@ -114,6 +120,7 @@ npm install          # 若在受限文件系统上，加 --maxsockets 1
 npm run dev          # 演示 playground（index.html + src/dev）
 npm run build        # 产出 dist/lume.js + lume.umd.cjs + lume.css
 npx vue-tsc --noEmit # 类型检查
+npm test             # 组件测试（含左右侧边栏外部滑动）
 ```
 
 > 在 Android FUSE 上，`node_modules`/npm 缓存建议放在真实文件系统（如 `/tmp`）并 `--maxsockets 1`。
